@@ -18,6 +18,8 @@ Toolbar {
     property var selectionMode
     property bool showWindowOutlines: false
 
+    signal actionSelected(var action)
+    signal showWindowOutlinesSelected(bool value)
     signal dismiss()
 
     IconButton {
@@ -32,7 +34,7 @@ Toolbar {
         implicitHeight: 32
         checked: root.showWindowOutlines
         onClicked: {
-            root.showWindowOutlines = internalChecked;
+            root.showWindowOutlinesSelected(internalChecked);
         }
 
         Tooltip {
@@ -59,8 +61,7 @@ Toolbar {
             else return;
 
             if (root.action !== newAction) {
-                root.action = newAction;
-                root.selectionMode = RegionSelection.SelectionMode.RectCorners;
+                root.actionSelected(newAction);
             }
         }
     }

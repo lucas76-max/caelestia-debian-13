@@ -65,7 +65,7 @@ https://github.com/user-attachments/assets/38b24e7f-fdd9-43db-872b-8c0ac23a44fd
 
 **Requirements**
 
-Caelestia runs on Arch-based systems, Fedora 42 or later, and Debian-based distributions. You need systemd, KDE Plasma 6 on Wayland and Qt 6.9 or newer. X11 sessions are not supported.
+Caelestia runs on Arch-based systems, Fedora 42 or later, and Debian-based distributions. You need systemd, KDE Plasma 6 on Wayland and Qt 6.8 or newer. Debian 13 (trixie) with Plasma 6.3 and Qt 6.8.2 is supported; the installer enables trixie-backports to install quickshell. X11 sessions are not supported.
 
 ```bash
 curl -fsSL caelestiakde.com/install.sh | sh

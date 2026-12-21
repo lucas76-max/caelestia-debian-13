@@ -2,7 +2,6 @@ import ".."
 import "../../../components/controls"
 import QtQuick
 import QtQuick.Controls
-import Qt.labs.synchronizer
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -550,15 +549,15 @@ root.snapshotWorkspaceUuid = Kwin.workspaces[snapIdx]
             spacing: 6
 
             OptionsToolbar {
-                Synchronizer on action {
-                    property alias source: root.action
+                action: root.action
+                selectionMode: root.selectionMode
+                showWindowOutlines: root.showWindowOutlines
+
+                onActionSelected: value => {
+                    root.action = value;
+                    root.selectionMode = RegionSelection.SelectionMode.RectCorners;
                 }
-                Synchronizer on selectionMode {
-                    property alias source: root.selectionMode
-                }
-                Synchronizer on showWindowOutlines {
-                    property alias source: root.showWindowOutlines
-                }
+                onShowWindowOutlinesSelected: value => root.showWindowOutlines = value
 
                 onDismiss: root.dismiss();
             }

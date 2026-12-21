@@ -41,7 +41,7 @@ Known failure modes, how to confirm the cause, and the command that repairs it.
 
 ### 1.2 Shell / Plugin Compilation Fails
 
-The shell build (`08-build-shell.sh`) requires **Qt 6.9+** and several system libraries. The CMake project in `shell/plugin/CMakeLists.txt` uses `qt_standard_project_setup(REQUIRES 6.9)`.
+The shell build (`08-build-shell.sh`) requires **Qt 6.8+** and several system libraries. The CMake project in `shell/plugin/CMakeLists.txt` uses `qt_standard_project_setup(REQUIRES 6.8)`. Debian 13 (trixie) ships Qt 6.8.2 and Plasma 6.3.6, which satisfy this.
 
 #### Qt / QML Dependencies
 
@@ -55,6 +55,8 @@ The shell build (`08-build-shell.sh`) requires **Qt 6.9+** and several system li
 | KPipeWire | pipewire integration | `kpipewire` | `kf6-kpipewire-devel` |
 | Protobuf | Quick Share: `find_package(Protobuf)` | `protobuf` | `protobuf-devel` |
 | OpenSSL | Quick Share: `find_package(OpenSSL)` | `openssl` | `openssl-devel` |
+
+On Debian 13 the QML runtime modules are separate packages. The installer pulls them in: `qml6-module-qtquick`, `qml6-module-qtquick-controls`, `qml6-module-qtquick-layouts`, `qml6-module-qtquick-effects`, `qml6-module-qtquick-shapes`, `qml6-module-qtquick-templates`, `qml6-module-qtquick-window`, `qml6-module-qt-labs-folderlistmodel`, `qml6-module-qt5compat-graphicaleffects`, `qml6-module-qtqml`, `qml6-module-qtqml-models`, `qml6-module-qtqml-workerscript`, `qml6-module-qtcore`, `qt6-qpa-plugins`, `qt6-wayland` and `qt6-svg-plugins`. Quickshell comes from `trixie-backports` because Debian 13 does not ship it in main.
 
 #### Library Dependencies (pkg_check_modules)
 
