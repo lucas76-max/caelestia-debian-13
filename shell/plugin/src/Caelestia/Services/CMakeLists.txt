@@ -5,7 +5,13 @@ find_package(X11 REQUIRED)
 # For QPlatformNativeInterface, the only way to reach a QWindow's wl_surface:
 # Qt exposes no public native interface for it. Ships with qt6-base on Arch and
 # with qt6-qtbase-private-devel on Fedora, both already installed by setup.
-find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
+# Qt 6.10 splits private modules into their own find_package component.
+# Older Qt releases (such as 6.8 on Debian 13) export Qt6::GuiPrivate with Qt6::Gui.
+if(Qt6_VERSION VERSION_GREATER_EQUAL 6.10)
+    find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
+else()
+    find_package(Qt6 REQUIRED COMPONENTS Gui)
+endif()
 # Cava audio visualizer — optional on systems where it's not packaged.
 set(CAVA_SOURCES "")
 set(CAVA_LIBRARIES "")
