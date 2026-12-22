@@ -316,6 +316,23 @@ if [[ "${CAELESTIA_SETUP_RUNNING:-0}" == "0" ]]; then
     fi
 fi
 
+info "Checking update dependencies..."
+if [[ "${BASE_DISTRO:-}" == "debian" ]]; then
+    install_if_missing rfkill || warn "rfkill is missing; the Bluetooth toggle cannot clear a soft block."
+fi
+
+if [[ -f "$BUNDLE_DIR/scripts/lib/cliphist.sh" ]]; then
+    # shellcheck source=scripts/lib/cliphist.sh
+    source "$BUNDLE_DIR/scripts/lib/cliphist.sh"
+    write_cliphist_service
+    if [[ "${XDG_RUNTIME_DIR:-}" == "/run/user/$(id -u)" ]] && command -v systemctl >/dev/null 2>&1; then
+        systemctl --user daemon-reload 2>/dev/null || true
+        systemctl --user enable cliphist.service 2>/dev/null || true
+        systemctl --user restart cliphist.service 2>/dev/null ||
+            warn "Could not restart cliphist.service; log out or restart it manually."
+    fi
+fi
+
 info "Building the Caelestia shell..."
 
 if [ ! -d "$SHELL_DIR" ]; then

@@ -6,6 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/install-kind.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/escape.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/log.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/privileges.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/cliphist.sh"
 
 BUNDLE_DIR="${BUNDLE_DIR:?BUNDLE_DIR not set}"
 
@@ -45,70 +46,6 @@ patch_breeze_login_wallpaper() {
         fi
         caelestia_sudo sed -i "s|^background=.*|background=$escaped|" /usr/share/sddm/themes/breeze/theme.conf 2>/dev/null || true
     fi
-}
-
-write_cliphist_service() {
-    mkdir -p "$HOME/.local/bin" "$HOME/.config/systemd/user"
-
-    cat > "$HOME/.local/bin/caelestia-cliphist" << 'RUNNER'
-#!/bin/bash
-set -uo pipefail
-
-private_mime_types='application/x-krita-|image/x-inkscape-svg'
-
-for helper in wl-paste cliphist; do
-    command -v "$helper" >/dev/null 2>&1 || { echo "missing: $helper" >&2; exit 1; }
-done
-
-wl-paste --type text --watch cliphist store &
-text_pid=$!
-wl-paste --type image --watch cliphist store &
-image_pid=$!
-
-persist_pid=""
-if command -v wl-clip-persist >/dev/null 2>&1; then
-    wl-clip-persist --clipboard regular \
-        --all-mime-type-regex "(?i)^(?!(?:${private_mime_types})).+" &
-    persist_pid=$!
-else
-    echo "warning: missing: wl-clip-persist (continuing without clipboard persistence)" >&2
-fi
-
-trap 'kill "$text_pid" "$image_pid" ${persist_pid:+"$persist_pid"} 2>/dev/null || true; exit 0' INT TERM
-
-exited_pid=""
-while true; do
-    wait -n -p exited_pid "$text_pid" "$image_pid" ${persist_pid:+"$persist_pid"}
-    status=$?
-    if [[ -n "$persist_pid" && "$exited_pid" == "$persist_pid" ]]; then
-        if (( status != 0 )); then
-            echo "warning: wl-clip-persist exited with status $status; continuing without clipboard persistence" >&2
-        fi
-        persist_pid=""
-        continue
-    fi
-    break
-done
-
-kill "$text_pid" "$image_pid" ${persist_pid:+"$persist_pid"} 2>/dev/null || true
-exit "$status"
-RUNNER
-    chmod +x "$HOME/.local/bin/caelestia-cliphist"
-
-    cat > "$HOME/.config/systemd/user/cliphist.service" << 'UNIT'
-[Unit]
-Description=Clipboard history service
-After=graphical-session.target
-
-[Service]
-Type=simple
-ExecStart=%h/.local/bin/caelestia-cliphist
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=default.target
-UNIT
 }
 
 echo
@@ -168,6 +105,7 @@ info "Setting up cliphist background service..."
 write_cliphist_service
 systemctl --user daemon-reload
 systemctl --user enable --now cliphist.service 2>/dev/null || true
+systemctl --user try-restart cliphist.service 2>/dev/null || true
 ok "Cliphist background service enabled."
 
 ok "KDE settings applied."

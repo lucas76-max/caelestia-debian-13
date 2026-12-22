@@ -459,20 +459,27 @@ straight back to `dynamic_cast` on paste as long as the pid in it is its own
 pointers are stale and the paste dies in `__dynamic_cast`.
 
 The unit therefore passes `--all-mime-type-regex` to `wl-clip-persist`, which
-makes it leave alone any selection event that offers one of those private
-formats. `wl-clip-persist` handles an event only when every MIME type it
+makes it leave alone any selection event that offers an image or one of those
+private formats. `wl-clip-persist` handles an event only when every MIME type it
 offers matches the filter, so a selection carrying both a private format and,
 say, `text/plain` is skipped whole: the watchers still add it to the clipboard
 history, but it no longer survives the application it was copied from.
-Selections offering only public formats persist as before; the install keeps that
-list in `~/.local/bin/caelestia-cliphist`, next to the flag that reads it.
+Selections offering only public non-image formats persist as before; the install
+keeps that list in `~/.local/bin/caelestia-cliphist`, next to the flag that reads
+it.
+
+Images are skipped because `wl-clip-persist` reads every MIME type a selection
+offers before re-offering it. A screenshot advertises many image formats at once,
+which freezes the source application (Spectacle, Krita, Telegram) and can spin
+the helper at high CPU (upstream issue #27). The two `wl-paste` watchers still
+store images in the clipboard history, so pasting an image from history works.
 
 On an install older than the fix, or if you run your own clipboard setup, pass
 the same flag yourself:
 
 ```bash
 wl-clip-persist --clipboard regular \
-    --all-mime-type-regex '(?i)^(?!(?:application/x-krita-|image/x-inkscape-svg)).+'
+    --all-mime-type-regex '(?i)^(?!image/|application/x-krita-).+'
 ```
 
 Any other application that crashes when pasting its own content while the

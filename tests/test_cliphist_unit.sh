@@ -6,12 +6,14 @@ source "$(dirname "${BASH_SOURCE[0]}")/helpers.sh"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KDE_SCRIPT="$REPO_ROOT/scripts/04-deploy-kde.sh"
+CLIPHIST_LIB="$REPO_ROOT/scripts/lib/cliphist.sh"
+BUILD_SCRIPT="$REPO_ROOT/scripts/08-build-shell.sh"
 SLEEP_BIN="$(command -v sleep)"
 
-SERVICE_SOURCE="$(extract_function "$KDE_SCRIPT" write_cliphist_service)"
+SERVICE_SOURCE="$(extract_function "$CLIPHIST_LIB" write_cliphist_service)"
 
 if [[ -z "$SERVICE_SOURCE" ]]; then
-    fail "could not find write_cliphist_service in scripts/04-deploy-kde.sh"
+    fail "could not find write_cliphist_service in scripts/lib/cliphist.sh"
     run_tests
     exit 1
 fi
@@ -261,14 +263,16 @@ test_the_private_formats_are_left_to_their_owner() {
         "no=application/x-krita-node-internal-pointer" \
         "no=application/x-krita-krita-node-data" \
         "no=image/x-inkscape-svg" \
+        "no=image/png" \
+        "no=image/jpeg" \
+        "no=image/webp" \
         "yes=text/plain" \
         "yes=text/plain;charset=utf-8" \
         "yes=UTF8_STRING" \
-        "yes=image/png" \
         "yes=application/zip")"
     status=$?
 
-    assert_status 0 "$status" "the filter should skip only the private formats ($output)"
+    assert_status 0 "$status" "the filter should skip images and private formats ($output)"
 }
 
 test_the_step_still_installs_and_starts_the_unit() {
@@ -279,6 +283,16 @@ test_the_step_still_installs_and_starts_the_unit() {
         fail "the step should call write_cliphist_service"
     assert_contains "$script" 'systemctl --user daemon-reload' "the unit still gets reloaded"
     assert_contains "$script" 'systemctl --user enable --now cliphist.service' "and still gets started"
+    assert_contains "$script" 'lib/cliphist.sh' "the step sources the shared clipboard helper"
+}
+
+test_the_update_path_refreshes_the_helper() {
+    local script
+    script="$(cat "$BUILD_SCRIPT")"
+
+    assert_contains "$script" 'write_cliphist_service' "the update path rewrites the helper"
+    assert_contains "$script" 'systemctl --user restart cliphist.service' "and restarts the running clipboard service"
+    assert_contains "$script" 'install_if_missing rfkill' "and installs the missing radio helper on Debian"
 }
 
 run_tests
