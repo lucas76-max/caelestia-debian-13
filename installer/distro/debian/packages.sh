@@ -118,7 +118,7 @@ CORE_PACKAGES=(
     qt6-qpa-plugins qt6-svg-plugins
     qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-effects
     qml6-module-qtquick-shapes qml6-module-qtquick-templates qml6-module-qtquick-window
-    qml6-module-qt-labs-folderlistmodel qml6-module-qt5compat-graphicaleffects
+    qml6-module-qt-labs-folderlistmodel qml6-module-qt-labs-qmlmodels qml6-module-qt5compat-graphicaleffects
     qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-qtcore
     qt6-svg-dev qt6-shadertools-dev qt6-multimedia-dev qt6-5compat-dev qt6-image-formats-plugins
 

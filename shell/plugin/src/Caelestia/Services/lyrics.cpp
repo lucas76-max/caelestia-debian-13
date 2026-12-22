@@ -2,6 +2,7 @@
 
 #include <qfileinfo.h>
 #include <qjsonarray.h>
+#include <qjsondocument.h>
 #include <qnetworkcookiejar.h>
 #include <qsavefile.h>
 #include <qtimer.h>

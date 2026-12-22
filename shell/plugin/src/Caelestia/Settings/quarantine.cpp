@@ -18,9 +18,9 @@ bool ObjectQuarantine::isEmpty() const {
 
 QJsonValue ObjectQuarantine::apply(const QJsonValue& json) const {
     auto result = json.toObject();
-    for (const auto& [key, value] : m_quarantine.asKeyValueRange())
-        if (!result.contains(key))
-            result.insert(key, value);
+    for (auto it = m_quarantine.begin(); it != m_quarantine.end(); ++it)
+        if (!result.contains(it.key()))
+            result.insert(it.key(), it.value());
     return result;
 }
 

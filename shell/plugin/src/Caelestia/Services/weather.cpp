@@ -4,6 +4,7 @@
 #include <qdir.h>
 #include <qfile.h>
 #include <qfileinfo.h>
+#include <qjsondocument.h>
 #include <qloggingcategory.h>
 #include <qstandardpaths.h>
 #include <qurlquery.h>

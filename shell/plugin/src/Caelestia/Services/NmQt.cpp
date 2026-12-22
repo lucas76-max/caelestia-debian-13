@@ -1108,7 +1108,7 @@ QString NmQt::ethernetDataUsage(const QString& interfaceName) const {
     quint64 total = 0;
     const char* names[] = { "rx_bytes", "tx_bytes" };
     for (const char* name : names) {
-        QFile f(QStringLiteral("/sys/class/net/%1/statistics/%2").arg(interfaceName, name));
+        QFile f(QStringLiteral("/sys/class/net/%1/statistics/%2").arg(interfaceName, QLatin1String(name)));
         if (f.open(QIODevice::ReadOnly))
             total += QString::fromLatin1(f.readAll()).trimmed().toULongLong();
     }

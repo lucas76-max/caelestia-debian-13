@@ -10,6 +10,13 @@
 #include <QPointF>
 #include <kwin/virtualdesktops.h>
 
+#if defined(CAELESTIA_KWIN_LEGACY_OUTPUT) && CAELESTIA_KWIN_LEGACY_OUTPUT
+// KWin 6.5 and older call this class Output; LogicalOutput starts with KWin 6.6.
+namespace KWin {
+using LogicalOutput = Output;
+}
+#endif
+
 namespace caelestia {
 
 struct DesktopReport {
