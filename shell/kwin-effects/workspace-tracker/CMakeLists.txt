@@ -37,6 +37,13 @@ else()
     target_compile_definitions(kwin_workspace_tracker PRIVATE CAELESTIA_KWIN_HAS_DESKTOP_OUTPUT=0)
 endif()
 
+# KWin 6.6 renamed Output to LogicalOutput.
+if (KWin_VERSION VERSION_LESS 6.6)
+    target_compile_definitions(kwin_workspace_tracker PRIVATE CAELESTIA_KWIN_LEGACY_OUTPUT=1)
+else()
+    target_compile_definitions(kwin_workspace_tracker PRIVATE CAELESTIA_KWIN_LEGACY_OUTPUT=0)
+endif()
+
 target_link_libraries(kwin_workspace_tracker
     Qt::Core
     Qt::Gui

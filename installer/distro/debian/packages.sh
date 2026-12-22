@@ -114,7 +114,12 @@ CORE_PACKAGES=(
 
     libaubio-dev lm-sensors libsensors-dev libpipewire-0.3-dev pipewire libfftw3-dev
 
-    qt6-base-dev qt6-base-private-dev qt6-declarative-dev qml6-module-qtquick qt6-wayland qt6-wayland-dev
+    qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland qt6-wayland-dev
+    qt6-qpa-plugins qt6-svg-plugins
+    qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-effects
+    qml6-module-qtquick-shapes qml6-module-qtquick-templates qml6-module-qtquick-window
+    qml6-module-qt-labs-folderlistmodel qml6-module-qt-labs-qmlmodels qml6-module-qt5compat-graphicaleffects
+    qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-qtcore
     qt6-svg-dev qt6-shadertools-dev qt6-multimedia-dev qt6-5compat-dev qt6-image-formats-plugins
 
     libkf6globalaccel-dev libkf6windowsystem-dev libkf6guiaddons-dev
@@ -146,7 +151,7 @@ UTILITY_PACKAGES=(
     tesseract-ocr tesseract-ocr-eng kde-spectacle
     power-profiles-daemon
     xdg-utils sassc python3-venv uv konsave
-    print-manager plasma-keyboard
+    print-manager maliit-keyboard
 )
 
 PACKAGES=()
@@ -233,11 +238,24 @@ for pkg in "${FALLBACK_TARGETS[@]}"; do
     info "apt failed or package missing for $pkg. Attempting manual fallback..."
     case "$pkg" in
         quickshell)
-            info "Attempting to install quickshell from PPA..."
-            caelestia_sudo apt-get install -y software-properties-common || true
-            caelestia_sudo add-apt-repository -y ppa:avengemedia/danklinux || true
-            caelestia_sudo apt-get update || true
-            caelestia_sudo apt-get install -y quickshell || { err "Failed to install quickshell from PPA."; FAILED_PKGS+=("$pkg"); }
+            _os_id="$(grep -E '^ID=' /etc/os-release 2>/dev/null | cut -d= -f2 | tr -d '"')"
+            _os_codename="$(grep -E '^VERSION_CODENAME=' /etc/os-release 2>/dev/null | cut -d= -f2 | tr -d '"')"
+            if [[ "$_os_id" == "debian" && "$_os_codename" == "trixie" ]]; then
+                info "Installing quickshell from Debian 13 backports..."
+                printf 'deb http://deb.debian.org/debian trixie-backports main\n' |
+                    caelestia_sudo tee /etc/apt/sources.list.d/caelestia-trixie-backports.list >/dev/null
+                caelestia_sudo apt-get update || true
+                caelestia_sudo apt-get install -y -t trixie-backports quickshell || {
+                    err "Failed to install quickshell from trixie-backports."
+                    FAILED_PKGS+=("$pkg")
+                }
+            else
+                info "Attempting to install quickshell from PPA..."
+                caelestia_sudo apt-get install -y software-properties-common || true
+                caelestia_sudo add-apt-repository -y ppa:avengemedia/danklinux || true
+                caelestia_sudo apt-get update || true
+                caelestia_sudo apt-get install -y quickshell || { err "Failed to install quickshell from PPA."; FAILED_PKGS+=("$pkg"); }
+            fi
             ;;
         libcava)
             if cava_sdk_installed || install_cava_sdk debian; then

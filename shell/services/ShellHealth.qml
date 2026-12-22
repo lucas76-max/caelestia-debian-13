@@ -231,7 +231,8 @@ Singleton {
     function _runPending(): void {
         if (helperProcess.running || root._pending.length === 0)
             return;
-        helperProcess.command = ["bash", root.helper].concat(root._pending[0]);
+        helperProcess.command = ["env", "CAELESTIA_SHELL_CONFIG=" + root.configPath,
+            "bash", root.helper].concat(root._pending[0]);
         root._pending = root._pending.slice(1);
         helperProcess.running = true;
     }
@@ -297,11 +298,8 @@ Singleton {
         doctorLiveFile.setText(facts);
         root.doctorError = "";
         root.doctorRunning = true;
-        doctorProcess.environment = {
-            CAELESTIA_DOCTOR_LIVE: facts,
-            CAELESTIA_SHELL_CONFIG: root.configPath
-        };
-        doctorProcess.command = ["python3", root.doctorScript, "--json"].concat(args || []);
+        doctorProcess.command = ["env", "CAELESTIA_DOCTOR_LIVE=" + facts, "CAELESTIA_SHELL_CONFIG=" + root.configPath,
+            "python3", root.doctorScript, "--json"].concat(args || []);
         doctorProcess.running = true;
     }
 
@@ -413,13 +411,11 @@ Singleton {
             return;
         const configIssues = GlobalConfig.diagnostics.length;
         const failures = Object.keys(PluginLoader.loadErrors);
-        reportProcess.environment = {
-            CAELESTIA_SHELL_CONFIG: root.configPath,
-            CAELESTIA_REPORT_CONFIG_ISSUES: configIssues === 0 ? "none" : String(configIssues),
-            CAELESTIA_REPORT_PLUGIN_FAILURES: failures.length === 0 ? "none" : failures.join(", "),
-            CAELESTIA_DOCTOR_LIVE: root._liveFactsJson()
-        };
-        reportProcess.command = ["bash", Quickshell.shellPath("scripts/crash-report.sh")];
+        reportProcess.command = ["env", "CAELESTIA_SHELL_CONFIG=" + root.configPath,
+            "CAELESTIA_REPORT_CONFIG_ISSUES=" + (configIssues === 0 ? "none" : String(configIssues)),
+            "CAELESTIA_REPORT_PLUGIN_FAILURES=" + (failures.length === 0 ? "none" : failures.join(", ")),
+            "CAELESTIA_DOCTOR_LIVE=" + root._liveFactsJson(),
+            "bash", Quickshell.shellPath("scripts/crash-report.sh")];
         reportProcess.running = true;
     }
 
@@ -562,8 +558,6 @@ Singleton {
 
     Process {
         id: helperProcess
-
-        environment: ({ CAELESTIA_SHELL_CONFIG: root.configPath })
 
         onExited: {
             root.refresh();

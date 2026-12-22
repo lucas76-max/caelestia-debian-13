@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import "../../background"
 import QtQuick
+import Qt.labs.qmlmodels
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth

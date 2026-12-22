@@ -5,6 +5,7 @@
 #include <QDateTime>
 #include <QDebug>
 #include <QDir>
+#include <QJsonDocument>
 #include <QFile>
 #include <QStandardPaths>
 

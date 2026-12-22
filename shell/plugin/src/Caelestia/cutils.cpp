@@ -417,10 +417,16 @@ QList<QQuickItem*> CUtils::findChildrenMatching(QQuickItem* root, const QString&
 }
 
 void CUtils::trimComponentCache() const {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 4)
     if (auto* engine = qmlEngine(this)) {
         engine->collectGarbage();
         engine->trimComponentCache();
     }
+#else
+    // Qt < 6.8.4 can crash in QQmlPropertyCache::toMetaObjectBuilder when
+    // component caches are trimmed (QTBUG-136810). Skip trimming there.
+    Q_UNUSED(this);
+#endif
 }
 
 } // namespace caelestia

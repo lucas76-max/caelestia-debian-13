@@ -35,8 +35,8 @@ test_installer_pulls_the_peers_those_features_need() {
         "Debian has to ship the runner headers too"
     assert_contains "$debian" 'baloo6' \
         "and baloo6, which is what its indexer binary is packaged as"
-    assert_contains "$debian" 'print-manager plasma-keyboard' \
-        "Debian needs printing and touch typing peers installed"
+    assert_contains "$debian" 'print-manager maliit-keyboard' \
+        "Debian needs printing and the Maliit touch keyboard peers installed"
 }
 
 test_nexus_points_at_the_kde_owned_subsystems() {

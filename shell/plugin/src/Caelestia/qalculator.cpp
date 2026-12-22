@@ -51,7 +51,7 @@ QString Qalculator::eval(const QString& expr, bool printExpr) const {
     }
 
     if (printExpr) {
-        return QStringLiteral("%1 = %2").arg(parsed).arg(result);
+        return QStringLiteral("%1 = %2").arg(QString::fromStdString(parsed), QString::fromStdString(result));
     }
 
     return QString::fromStdString(result);
@@ -111,7 +111,7 @@ void Qalculator::evalAsync(const QString& expr) {
         }
 
         const QString rawStr = QString::fromStdString(result);
-        return { QStringLiteral("%1 = %2").arg(parsed).arg(result), rawStr };
+        return { QStringLiteral("%1 = %2").arg(QString::fromStdString(parsed), rawStr), rawStr };
     }).then(this, [this, gen](QPair<QString, QString> result) {
         if (gen != m_generation) {
             return;

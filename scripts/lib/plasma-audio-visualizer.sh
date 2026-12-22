@@ -29,6 +29,8 @@ plasma_audio_visualizer_cpp_plugin_present() {
     [[ -f "${PLASMA_SYSTEM_QML64_DIR:-/usr/lib64/qt6/qml}/com/github/luisbocanegra/audiovisualizer/process/libprocessplugin.so" ]] || \
     [[ -f "$HOME/.local/lib/qml/com/github/luisbocanegra/audiovisualizer/process/libprocessplugin.so" ]] || \
     [[ -f "$HOME/.local/lib64/qml/com/github/luisbocanegra/audiovisualizer/process/libprocessplugin.so" ]] || \
+    [[ -f "$HOME/.local/lib/x86_64-linux-gnu/qml/com/github/luisbocanegra/audiovisualizer/process/libprocessplugin.so" ]] || \
+    [[ -f "$HOME/.local/lib/aarch64-linux-gnu/qml/com/github/luisbocanegra/audiovisualizer/process/libprocessplugin.so" ]] || \
     [[ -f "${PLASMA_QML_DIR:-}/com/github/luisbocanegra/audiovisualizer/process/libprocessplugin.so" ]]
 }
 
@@ -106,11 +108,14 @@ install_plasma_audio_visualizer_source() {
             local env_dir="$HOME/.config/plasma-workspace/env"
             mkdir -p "$env_dir"
             local path_sh="$env_dir/path.sh"
-            local import_export='export QML_IMPORT_PATH="$HOME/.local/lib64/qml:$HOME/.local/lib/qml:$QML_IMPORT_PATH"'
+            local user_qml_paths='$HOME/.local/lib/x86_64-linux-gnu/qml:$HOME/.local/lib/aarch64-linux-gnu/qml:$HOME/.local/lib64/qml:$HOME/.local/lib/qml'
+            local import_export="export QML_IMPORT_PATH=\"$user_qml_paths:\$QML_IMPORT_PATH\""
             if ! grep -qs "QML_IMPORT_PATH" "$path_sh" 2>/dev/null; then
                 echo "$import_export" >> "$path_sh"
+            elif ! grep -qs 'x86_64-linux-gnu/qml' "$path_sh"; then
+                sed -i "s|^export QML_IMPORT_PATH=.*|$import_export|" "$path_sh"
             fi
-            export QML_IMPORT_PATH="$HOME/.local/lib64/qml:$HOME/.local/lib/qml:${QML_IMPORT_PATH:-}"
+            export QML_IMPORT_PATH="$HOME/.local/lib/x86_64-linux-gnu/qml:$HOME/.local/lib/aarch64-linux-gnu/qml:$HOME/.local/lib64/qml:$HOME/.local/lib/qml:${QML_IMPORT_PATH:-}"
             plugin_ok=true
         fi
     fi

@@ -496,7 +496,12 @@ install_staged_tree() {
         return 1
     fi
     stage="$(mktemp -d)" || return 1
-    if ! DESTDIR="$stage" "$@" >/dev/null; then
+    # A permissive umask (0002 is common on Debian) would make the staged
+    # directories group-writable and fail the safety check below.
+    if ! (
+        umask 022
+        DESTDIR="$stage" "$@" >/dev/null
+    ); then
         rm -rf -- "$stage"
         return 1
     fi
