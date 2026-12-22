@@ -100,7 +100,7 @@ StyledRect {
                 StyledText {
                     id: fallbackText
 
-                    text: root.model ? (root.model.entry ? root.model.entry.name : root.model.appClass) : ""
+                    text: root.model?.entry?.name ?? root.model?.appClass ?? ""
                     font.pointSize: Tokens.font.body.medium.pointSize * root.fontScale
                     elide: Text.ElideRight
                 }
