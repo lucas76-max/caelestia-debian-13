@@ -147,7 +147,7 @@ THEME_PACKAGES=(
 )
 
 UTILITY_PACKAGES=(
-    swappy network-manager imagemagick
+    swappy network-manager rfkill imagemagick
     tesseract-ocr tesseract-ocr-eng kde-spectacle
     power-profiles-daemon
     xdg-utils sassc python3-venv uv konsave

@@ -27,8 +27,6 @@ Item {
     Rectangle {
         id: shadower
 
-        x: root.pad
-        y: root.pad
         width: root.width
         height: root.height
         radius: root.radius
@@ -38,8 +36,8 @@ Item {
     }
 
     MultiEffect {
-        x: 0
-        y: 0
+        x: -root.pad
+        y: -root.pad
         width: root.width + 2 * root.pad
         height: root.height + 2 * root.pad
         source: shadower

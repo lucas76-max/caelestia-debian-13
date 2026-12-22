@@ -738,8 +738,8 @@ QtObject {
     }
 
     function defaultPageForCategoryKey(key: string): string {
-        const idx = categoryIdxForKey(key);
-        return idx >= 0 ? defaultPageForCategory(idx) : key;
+        const category = categories.find(category => category.key === key);
+        return category ? category.defaultPage : key;
     }
 
     component PlaceholderComp: Item {

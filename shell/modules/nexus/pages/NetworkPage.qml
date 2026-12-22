@@ -71,10 +71,11 @@ PageBase {
                 status: Connectivity.portalUrl || Connectivity.lastError || qsTr("This network asks you to sign in before it lets traffic through")
                 onClicked: Connectivity.signIn()
             }
+        }
 
+        SettingsSection {
             ToggleRow {
                 Layout.topMargin: Nmcli.hasAvailableEthernet ? Tokens.spacing.large : 0
-                first: !Connectivity.portal
                 text: qsTr("Wi-Fi")
                 font: Tokens.font.body.medium
                 horizontalPadding: Tokens.padding.largeIncreased
@@ -99,7 +100,7 @@ PageBase {
                 clip: true
 
                 icon: "expand_content"
-                label: qsTr("Show all networks").arg(Nmcli.networks.length)
+                label: `${qsTr("Show all networks")} (${Nmcli.networks.length})`
                 onClicked: root.nState.openSubPage("allNetworks")
 
                 Behavior on Layout.preferredHeight {

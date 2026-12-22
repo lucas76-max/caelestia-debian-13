@@ -53,7 +53,7 @@ Singleton {
         const job = root._queue[0];
         root._queue = root._queue.slice(1);
         root._active = job;
-        unblockProcess.command = ["rfkill", "unblock", job.radio];
+        unblockProcess.command = ["sh", "-c", `(/usr/sbin/rfkill unblock ${job.radio} 2>/dev/null || rfkill unblock ${job.radio} 2>/dev/null || true)`];
         unblockProcess.running = true;
     }
 
